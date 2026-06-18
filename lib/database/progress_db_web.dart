@@ -1,6 +1,6 @@
 import '../models/answer_history.dart';
 import '../models/study_progress.dart';
-import 'web_storage.dart';
+import 'web_storage_api.dart';
 
 class ProgressDbWeb {
   ProgressDbWeb._();

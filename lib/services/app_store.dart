@@ -4,7 +4,7 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart';
 
 import '../database/database_paths.dart';
-import '../database/web_storage_api.dart';
+import '../database/web_storage.dart';
 import '../models/app_settings.dart';
 import '../models/library_info.dart';
 import 'import_service.dart';

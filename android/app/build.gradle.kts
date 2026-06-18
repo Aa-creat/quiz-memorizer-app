@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "com.example.local_study_cards"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "30.0.14904198"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -12,6 +12,9 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+.vs/
+release/
+*.db
 
 # IntelliJ related
 *.iml
