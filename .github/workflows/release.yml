@@ -32,7 +32,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --target-platform android-arm64 --split-per-abi
         env:
           ANDROID_KEYSTORE_PATH: upload-keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -93,21 +93,22 @@ jobs:
       - name: Download Artifacts
         uses: actions/download-artifact@v4
 
-      - name: Package Windows
+      - name: Prepare Release Assets
         run: |
           mkdir -p release_assets
-          zip -r release_assets/题库记忆_Windows.zip windows-bin/
-
-      - name: Move APKs
-        run: |
+          # 处理 Android
           cp android-apk/*.apk release_assets/
-          # 重命名以便识别
           mv release_assets/app-arm64-v8a-release.apk release_assets/题库记忆_Android_arm64.apk || true
+          
+          # 处理 Windows (打包为 ZIP)
+          cd windows-bin
+          zip -r ../release_assets/题库记忆_Windows.zip *
+          cd ..
 
       - name: Create/Update Release
         uses: softprops/action-gh-release@v2
         with:
           files: release_assets/*
-          body: "自动构建发布：包含了 Android 和 Windows 版本的安装包。"
+          body: "自动构建发布：包含了 Android (arm64) 和 Windows (.zip) 版本的安装包。"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
