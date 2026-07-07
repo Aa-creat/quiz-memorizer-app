@@ -1,20 +1,14 @@
 name: Build and Release
 
 on:
-  # 1. 网页端发布 Release 时触发
   release:
     types: [published, created]
-  
-  # 2. 推送标签时触发 (保留原功能)
   push:
     tags:
-      - '*'
-      
-  # 3. 允许在 GitHub Actions 页面手动点击运行
+      - 'v*'
   workflow_dispatch:
 
 jobs:
-  # 1. 构建 Android APK
   build-android:
     runs-on: ubuntu-latest
     steps:
@@ -28,32 +22,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # 关键步骤：从 Secrets 恢复 .jks 文件
       - name: Decode Android Keystore
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
-  
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
-
-      # 使用环境变量进行构建
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi
         env:
-          # 这些变量会被 android/app/build.gradle 读取
           ANDROID_KEYSTORE_PATH: upload-keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/*.apk
 
-  # 2. 构建 Windows 客户端
   build-windows:
     runs-on: windows-latest
     steps:
@@ -69,13 +60,12 @@ jobs:
       - name: Build Windows
         run: flutter build windows --release
 
-      - name: Upload Windows Build
+      - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-bin
           path: build/windows/x64/runner/Release/
 
-  # 3. 构建 Web 端
   build-web:
     runs-on: ubuntu-latest
     steps:
@@ -87,31 +77,37 @@ jobs:
       - name: Build Web
         run: flutter build web --release
 
-      - name: Upload Web Build
+      - name: Upload Web Artifact
         uses: actions/upload-artifact@v4
         with:
           name: web-dist
           path: build/web/
 
-  # 4. 发布到 GitHub Release
   release:
     needs: [build-android, build-windows, build-web]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
     steps:
-      - name: Download all artifacts
+      - name: Download Artifacts
         uses: actions/download-artifact@v4
 
-      - name: Zip Windows build
-        run: zip -r windows-client.zip windows-bin/
+      - name: Package Windows
+        run: |
+          mkdir -p release_assets
+          zip -r release_assets/题库记忆_Windows.zip windows-bin/
 
-      - name: Create Release
+      - name: Move APKs
+        run: |
+          cp android-apk/*.apk release_assets/
+          # 重命名以便识别
+          mv release_assets/app-arm64-v8a-release.apk release_assets/题库记忆_Android_arm64.apk || true
+
+      - name: Create/Update Release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            android-apk/*.apk
-            windows-client.zip
-          body: "新版本发布：题库记忆全平台构建完成。"
+          files: release_assets/*
+          body: "自动构建发布：包含了 Android 和 Windows 版本的安装包。"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
