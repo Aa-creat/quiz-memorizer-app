@@ -1,9 +1,17 @@
 name: Build and Release
 
 on:
+  # 1. 网页端发布 Release 时触发
+  release:
+    types: [published, created]
+  
+  # 2. 推送标签时触发 (保留原功能)
   push:
     tags:
-      - 'v*' # 当你推送以 v 开头的标签（如 v1.0.0）时触发构建
+      - '*'
+      
+  # 3. 允许在 GitHub Actions 页面手动点击运行
+  workflow_dispatch:
 
 jobs:
   # 1. 构建 Android APK
