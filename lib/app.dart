@@ -15,9 +15,9 @@ import 'services/app_store.dart';
 import 'services/init_sqlite.dart';
 import 'services/study_service.dart';
 import 'models/deck_request.dart';
-
-const Color _darkSurface = Color(0xFF2B2B2B);
-const Color _darkSurfaceHighest = Color(0xFF3C3C3C);
+import 'design_system/tokens/colors.dart';
+import 'design_system/tokens/typography.dart';
+import 'design_system/tokens/radius.dart';
 
 class LocalStudyCardsApp extends StatefulWidget {
   const LocalStudyCardsApp({super.key});
@@ -64,44 +64,84 @@ class _LocalStudyCardsAppState extends State<LocalStudyCardsApp> {
             animation: bootstrap.store,
             builder: (context, _) {
               final settings = bootstrap.store.settings;
+
+              // 使用 Material 3 Expressive 设计语言风格
+              // 强调 indigo 色系，更符合 Google 官方设计引导
               return MaterialApp(
                 debugShowCheckedModeBanner: false,
-                title: '本地背题',
+                title: '题库记忆',
                 themeMode: settings.themeModeValue,
                 theme: ThemeData(
                   useMaterial3: true,
-                  colorSchemeSeed: Colors.blue,
-                  brightness: Brightness.light,
+                  colorScheme: AppColors.lightScheme,
+                  textTheme: AppTypography.createTextTheme(ThemeData.light().textTheme),
                   fontFamilyFallback: const ['PingFang SC', 'Microsoft YaHei', 'Heiti SC', 'sans-serif'],
-                  cardTheme: const CardThemeData(
-                    surfaceTintColor: Colors.transparent,
+                  visualDensity: VisualDensity.standard,
+                  appBarTheme: const AppBarTheme(
+                    centerTitle: false,
+                    scrolledUnderElevation: 2,
+                    backgroundColor: Colors.transparent,
+                  ),
+                  cardTheme: CardThemeData(
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.xlBorder,
+                      side: BorderSide(color: Colors.grey.withOpacity(0.15), width: 1.5),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                   ),
                   filledButtonTheme: FilledButtonThemeData(
                     style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 56),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(20),
                       ),
+                      textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
+                  ),
+                  chipTheme: ChipThemeData(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.mdBorder,
+                    ),
+                  ),
+                  navigationBarTheme: NavigationBarThemeData(
+                    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                    height: 80,
+                    elevation: 0,
+                    indicatorColor: AppColors.lightScheme.primary.withOpacity(0.1),
                   ),
                 ),
                 darkTheme: ThemeData(
                   useMaterial3: true,
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: Colors.blue,
-                    brightness: Brightness.dark,
-                    surface: _darkSurface,
-                    surfaceContainerHighest: _darkSurfaceHighest,
-                  ),
+                  colorScheme: AppColors.darkScheme,
+                  textTheme: AppTypography.createTextTheme(ThemeData.dark().textTheme),
                   fontFamilyFallback: const ['PingFang SC', 'Microsoft YaHei', 'Heiti SC', 'sans-serif'],
-                  scaffoldBackgroundColor: _darkSurface,
-                  cardTheme: const CardThemeData(
-                    surfaceTintColor: Colors.transparent,
+                  scaffoldBackgroundColor: AppColors.darkScheme.surface,
+                  appBarTheme: const AppBarTheme(
+                    centerTitle: false,
+                    scrolledUnderElevation: 2,
+                    backgroundColor: Colors.transparent,
+                  ),
+                  cardTheme: CardThemeData(
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.xlBorder,
+                      side: BorderSide(color: Colors.white.withOpacity(0.1), width: 1.5),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                   ),
                   filledButtonTheme: FilledButtonThemeData(
                     style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 56),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(20),
                       ),
+                      textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                  ),
+                  chipTheme: ChipThemeData(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.mdBorder,
                     ),
                   ),
                 ),

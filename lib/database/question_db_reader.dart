@@ -1,5 +1,4 @@
 
-import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/question_card.dart';
@@ -21,8 +20,7 @@ class QuestionDbReader {
     }
   }
 
-  Future<List<QuestionCard>> readAllQuestions(String dbPath) async {
-    final sourceDbName = p.basename(dbPath);
+  Future<List<QuestionCard>> readAllQuestions(String dbPath, {required String libraryId}) async {
     final db = await openDatabase(dbPath, readOnly: true);
     try {
       final tableNames = await db.rawQuery(
@@ -41,7 +39,14 @@ class QuestionDbReader {
           continue;
         }
 
-        final questionColumn = columns.contains('题号') ? '题号' : null;
+        String? questionColumn;
+        for (final key in QuestionCard.noKeys) {
+          if (columns.contains(key)) {
+            questionColumn = key;
+            break;
+          }
+        }
+
         final orderBy = questionColumn == null
             ? 'rowid ASC'
             : '${quoteSqlIdentifier(questionColumn)} ASC, rowid ASC';
@@ -55,7 +60,7 @@ class QuestionDbReader {
 
         for (final row in rows) {
           final card = QuestionCard.fromRow(
-            sourceDbName: sourceDbName,
+            libraryId: libraryId,
             sourceDbPath: dbPath,
             tableName: tableName,
             row: row,
@@ -82,6 +87,8 @@ class QuestionDbReader {
 
   bool _hasRequiredColumns(List<String> columns) {
     final set = columns.toSet();
-    return set.contains('题干') && set.contains('答案');
+    final hasStem = QuestionCard.stemKeys.any((key) => set.contains(key));
+    final hasAnswer = QuestionCard.answerKeys.any((key) => set.contains(key));
+    return hasStem && hasAnswer;
   }
 }

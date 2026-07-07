@@ -4,7 +4,7 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart';
 
 import '../database/database_paths.dart';
-import '../database/web_storage.dart';
+import '../database/web_storage_api.dart';
 import '../models/app_settings.dart';
 import '../models/library_info.dart';
 import 'import_service.dart';
@@ -80,6 +80,11 @@ class AppStore extends ChangeNotifier {
     _libraries = _libraries.where((l) => l.id != id).toList();
     notifyListeners();
     await _saveLibraries(paths.librariesPath, _libraries);
+  }
+
+  /// 强制通知监听器数据已变更（用于同步练习进度到首页统计）
+  void notifyProgressChanged() {
+    notifyListeners();
   }
 
   static Future<AppSettings> _loadSettings(String path) async {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 修复说明：移除背景底色 fill="#7EB0B9"，仅保留核心的卡片轮廓与内部线条，并统一设为黑色 -->
+  
+  <!-- 后方卡片轮廓与内部线条 -->
+  <rect x="100" y="100" width="650" height="650" rx="80" stroke="black" stroke-width="20" />
+  <rect x="175" y="198" width="500" height="40" rx="20" fill="black" />
+  <rect x="175" y="336" width="500" height="40" rx="20" fill="black" />
+  <rect x="175" y="474" width="500" height="40" rx="20" fill="black" />
+  <rect x="175" y="612" width="500" height="40" rx="20" fill="black" />
+
+  <!-- 前方卡片轮廓与内部线条 -->
+  <rect x="274" y="274" width="650" height="650" rx="80" stroke="black" stroke-width="20" />
+
+  <rect x="349" y="372" width="500" height="40" rx="20" fill="black" />
+  <rect x="349" y="510" width="500" height="40" rx="20" fill="black" />
+  <rect x="349" y="648" width="500" height="40" rx="20" fill="black" />
+  <rect x="349" y="786" width="500" height="40" rx="20" fill="black" />
+</svg>

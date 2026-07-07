@@ -19,18 +19,34 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+subprojects {
+    if (project.state.executed) {
+        if (project.hasProperty("android")) {
+            val android = project.extensions.getByName("android") as com.android.build.gradle.BaseExtension
+            android.compileSdkVersion(36)
+        }
+    } else {
+        project.afterEvaluate {
+            if (project.hasProperty("android")) {
+                val android = project.extensions.getByName("android") as com.android.build.gradle.BaseExtension
+                android.compileSdkVersion(36)
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 subprojects {
     plugins.withId("com.android.application") {
         configure<com.android.build.gradle.BaseExtension> {
-            ndkVersion = "30.0.14904198"
+            ndkVersion = "28.2.13676358"
         }
     }
     plugins.withId("com.android.library") {
         configure<com.android.build.gradle.BaseExtension> {
-            ndkVersion = "30.0.14904198"
+            ndkVersion = "28.2.13676358"
         }
     }
 }

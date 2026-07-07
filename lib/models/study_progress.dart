@@ -4,7 +4,7 @@ import 'question_card.dart';
 class StudyProgress {
   const StudyProgress({
     required this.questionKey,
-    required this.sourceDbName,
+    required this.libraryId,
     required this.tableName,
     required this.rowId,
     required this.status,
@@ -27,7 +27,7 @@ class StudyProgress {
     final now = nowIso();
     return StudyProgress(
       questionKey: card.uniqueKey,
-      sourceDbName: card.sourceDbName,
+      libraryId: card.libraryId,
       tableName: card.tableName,
       rowId: card.rowId,
       questionNo: card.questionNo,
@@ -46,7 +46,7 @@ class StudyProgress {
   factory StudyProgress.fromMap(Map<String, Object?> map) {
     return StudyProgress(
       questionKey: map['question_key'] as String? ?? '',
-      sourceDbName: map['source_db_name'] as String? ?? '',
+      libraryId: map['source_db_name'] as String? ?? '',
       tableName: map['table_name'] as String? ?? '',
       questionNo: (map['question_no'] as num?)?.toInt(),
       rowId: (map['row_id'] as num?)?.toInt() ?? 0,
@@ -67,7 +67,7 @@ class StudyProgress {
   }
 
   final String questionKey;
-  final String sourceDbName;
+  final String libraryId;
   final String tableName;
   final int? questionNo;
   final int rowId;
@@ -90,7 +90,7 @@ class StudyProgress {
   Map<String, Object?> toMap() {
     return {
       'question_key': questionKey,
-      'source_db_name': sourceDbName,
+      'source_db_name': libraryId,
       'table_name': tableName,
       'question_no': questionNo,
       'row_id': rowId,
@@ -124,7 +124,7 @@ class StudyProgress {
   }) {
     return StudyProgress(
       questionKey: questionKey,
-      sourceDbName: sourceDbName,
+      libraryId: libraryId,
       tableName: tableName,
       questionNo: questionNo,
       rowId: rowId,

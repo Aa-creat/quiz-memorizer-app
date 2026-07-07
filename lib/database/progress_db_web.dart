@@ -64,10 +64,10 @@ class ProgressDbWeb {
     return _progress[questionKey];
   }
 
-  Future<Map<String, StudyProgress>> getProgressMap(String sourceDbName) async {
+  Future<Map<String, StudyProgress>> getProgressMap(String libraryId) async {
     final map = <String, StudyProgress>{};
     for (final entry in _progress.entries) {
-      if (entry.value.sourceDbName == sourceDbName) {
+      if (entry.value.libraryId == libraryId) {
         map[entry.key] = entry.value;
       }
     }
@@ -79,9 +79,9 @@ class ProgressDbWeb {
     await _persist();
   }
 
-  Future<void> deleteAllForLibrary(String sourceDbName) async {
-    _progress.removeWhere((_, p) => p.sourceDbName == sourceDbName);
-    _history.removeWhere((key, _) => key.startsWith('$sourceDbName::'));
+  Future<void> deleteAllForLibrary(String libraryId) async {
+    _progress.removeWhere((_, p) => p.libraryId == libraryId);
+    _history.removeWhere((key, _) => key.startsWith('$libraryId::'));
     await _persist();
   }
 
@@ -93,10 +93,10 @@ class ProgressDbWeb {
     await _persist();
   }
 
-  Future<List<StudyProgress>> listByLibrary(String sourceDbName) async {
+  Future<List<StudyProgress>> listByLibrary(String libraryId) async {
     final list = <StudyProgress>[];
     for (final entry in _progress.entries) {
-      if (entry.value.sourceDbName == sourceDbName) {
+      if (entry.value.libraryId == libraryId) {
         list.add(entry.value);
       }
     }
@@ -114,8 +114,8 @@ class ProgressDbWeb {
     return _history[questionKey] ?? [];
   }
 
-  Future<void> deleteAnswerHistoryByLibrary(String sourceDbName) async {
-    _history.removeWhere((key, _) => key.startsWith('$sourceDbName::'));
+  Future<void> deleteAnswerHistoryByLibrary(String libraryId) async {
+    _history.removeWhere((key, _) => key.startsWith('$libraryId::'));
     await _persist();
   }
 }

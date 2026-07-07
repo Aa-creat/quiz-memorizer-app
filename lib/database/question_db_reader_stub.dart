@@ -6,7 +6,7 @@ class QuestionDbReaderWeb {
   static List<String> listQuestionTables(Object db) => [];
 
   static List<QuestionCard> readAllQuestions({
-    required String sourceDbName,
+    required String libraryId,
     required Object db,
   }) =>
       [];

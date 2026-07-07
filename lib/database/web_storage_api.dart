@@ -1,1 +1,1 @@
-export 'web_storage_stub.dart' if (dart.library.html) 'web_storage.dart';
+export 'web_storage_stub.dart' if (dart.library.js_interop) 'web_storage.dart';

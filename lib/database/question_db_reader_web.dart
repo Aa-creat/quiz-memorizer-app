@@ -18,7 +18,7 @@ class QuestionDbReaderWeb {
   }
 
   static List<QuestionCard> readAllQuestions({
-    required String sourceDbName,
+    required String libraryId,
     required CommonDatabase db,
   }) {
     final tableNames = listQuestionTables(db);
@@ -30,20 +30,28 @@ class QuestionDbReaderWeb {
         continue;
       }
 
-      final orderBy = columns.contains('题号')
-          ? '"题号" ASC, rowid ASC'
-          : 'rowid ASC';
+      String? questionColumn;
+      for (final key in QuestionCard.noKeys) {
+        if (columns.contains(key)) {
+          questionColumn = key;
+          break;
+        }
+      }
+
+      final orderBy = questionColumn == null
+          ? 'rowid ASC'
+          : '${quoteSqlIdentifier(questionColumn)} ASC, rowid ASC';
       final quotedCols = ['rowid', ...columns.map(quoteSqlIdentifier)].join(', ');
       final rows = db.select(
         'SELECT $quotedCols FROM ${quoteSqlIdentifier(tableName)} ORDER BY $orderBy',
       );
 
       for (final row in rows) {
-        final card = _rowToCard(
-          sourceDbName: sourceDbName,
+        final card = QuestionCard.fromRow(
+          libraryId: libraryId,
+          sourceDbPath: '',
           tableName: tableName,
           row: row,
-          columns: columns,
         );
         if (card.stem.trim().isEmpty || card.answer.trim().isEmpty) {
           continue;
@@ -83,39 +91,9 @@ class QuestionDbReaderWeb {
 
   static bool _hasRequiredColumns(List<String> columns) {
     final set = columns.toSet();
-    return set.contains('题干') && set.contains('答案');
+    final hasStem = QuestionCard.stemKeys.any((key) => set.contains(key));
+    final hasAnswer = QuestionCard.answerKeys.any((key) => set.contains(key));
+    return hasStem && hasAnswer;
   }
 
-  static QuestionCard _rowToCard({
-    required String sourceDbName,
-    required String tableName,
-    required Row row,
-    required List<String> columns,
-  }) {
-    String val(String key) {
-      final v = row[key] as Object?;
-      if (v == null) return '';
-      final s = v.toString().trim();
-      return s;
-    }
-
-    final questionNoText = val('题号');
-    return QuestionCard(
-      sourceDbName: sourceDbName,
-      sourceDbPath: '',
-      tableName: tableName,
-      rowId: (row['rowid'] as int?) ?? 0,
-      chapter: val('章节'),
-      questionNo: int.tryParse(questionNoText),
-      questionType: val('题型'),
-      stem: val('题干'),
-      optionA: val('A'),
-      optionB: val('B'),
-      optionC: val('C'),
-      optionD: val('D'),
-      answer: val('答案'),
-      source: val('出处'),
-      analysis: val('解析'),
-    );
-  }
 }

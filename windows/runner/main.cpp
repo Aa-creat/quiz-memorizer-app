@@ -51,7 +51,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(x, y);
   Win32Window::Size size(width, height);
-  if (!window.Create(L"本地背题", origin, size)) {
+  if (!window.Create(L"题库记忆", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

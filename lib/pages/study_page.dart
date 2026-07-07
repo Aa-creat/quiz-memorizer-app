@@ -6,6 +6,12 @@ import '../models/deck_request.dart';
 import '../models/question_card.dart';
 import '../widgets/answer_panel.dart';
 import '../widgets/option_selector.dart';
+import '../design_system/components/app_button.dart';
+import '../design_system/tokens/radius.dart';
+import '../design_system/tokens/spacing.dart';
+
+import '../design_system/patterns/loading_states.dart';
+import '../design_system/patterns/empty_states.dart';
 
 class StudyPage extends StatefulWidget {
   const StudyPage({super.key, required this.request});
@@ -93,28 +99,42 @@ class _StudyPageState extends State<StudyPage> {
       return;
     }
     if (_selectedOptions.isEmpty) return;
+
     final card = _current;
     final scope = AppScope.of(context);
     final library = scope.store.activeLibrary;
     if (card == null || library == null) return;
 
-    final sortedSelected = _selectedOptions.toList()..sort();
-    final selectedStr = sortedSelected.join('');
-    final isCorrect = card.isCorrectAnswer(selectedStr);
+    try {
+      final sortedSelected = _selectedOptions.toList()..sort();
+      final selectedStr = sortedSelected.join('');
+      final isCorrect = card.isCorrectAnswer(selectedStr);
 
-    await scope.studyService.submitAnswer(
-      library: library,
-      card: card,
-      selectedAnswer: selectedStr,
-      isCorrect: isCorrect,
-      settings: scope.store.settings,
-    );
+      await scope.studyService.submitAnswer(
+        library: library,
+        card: card,
+        selectedAnswer: selectedStr,
+        isCorrect: isCorrect,
+        settings: scope.store.settings,
+      );
 
-    setState(() {
-      _submitted = true;
-      _lastAnswerCorrect = isCorrect;
-      _feedbackMessage = isCorrect ? '回答正确！' : '回答错误';
-    });
+      // 通知 AppStore 数据已变更，以便首页同步刷新
+      scope.store.notifyProgressChanged();
+
+      if (mounted) {
+        setState(() {
+          _submitted = true;
+          _lastAnswerCorrect = isCorrect;
+          _feedbackMessage = isCorrect ? '回答正确！' : '回答错误';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('提交失败：$e')),
+        );
+      }
+    }
   }
 
   void _next() {
@@ -142,21 +162,27 @@ class _StudyPageState extends State<StudyPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.request.title),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.request.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            if (_current != null)
+              Text(
+                '第 ${_index + 1} 题 / 共 ${_deck.length} 题',
+                style: theme.textTheme.labelSmall?.copyWith(color: colorScheme.secondary),
+              ),
+          ],
+        ),
         actions: [
           if (_current != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Center(
-                child: Text(
-                  '${_index + 1} / ${_deck.length}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
+            IconButton(
+              icon: const Icon(Icons.info_outline_rounded),
+              onPressed: () {},
             ),
         ],
       ),
@@ -201,19 +227,19 @@ class _StudyPageState extends State<StudyPage> {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (_submitted)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
                   color: _lastAnswerCorrect
-                      ? Colors.green.withValues(alpha: 0.1)
-                      : Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                      ? Colors.green.withOpacity(0.1)
+                      : Colors.red.withOpacity(0.1),
+                  borderRadius: AppRadius.mdBorder,
                 ),
                 child: Row(
                   children: [
@@ -221,7 +247,7 @@ class _StudyPageState extends State<StudyPage> {
                       _lastAnswerCorrect ? Icons.check_circle : Icons.cancel,
                       color: _lastAnswerCorrect ? Colors.green : Colors.red,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       _feedbackMessage,
                       style: TextStyle(
@@ -232,18 +258,20 @@ class _StudyPageState extends State<StudyPage> {
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(
                   child: !_submitted
-                      ? FilledButton(
+                      ? AppButton(
                           onPressed: _selectedOptions.isEmpty ? null : _submitAnswer,
-                          child: const Text('提交答案'),
+                          label: '提交答案',
+                          isFullWidth: true,
                         )
-                      : FilledButton(
+                      : AppButton(
                           onPressed: _next,
-                          child: const Text('下一题'),
+                          label: '下一题',
+                          isFullWidth: true,
                         ),
                 ),
               ],
@@ -256,13 +284,27 @@ class _StudyPageState extends State<StudyPage> {
 
   Widget _buildBody(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoadingIndicator(message: '正在加载题库...');
     }
     if (_error != null) {
-      return Center(child: Text(_error!));
+      return AppEmptyState(
+        icon: Icons.error_outline_rounded,
+        title: '加载失败',
+        subtitle: _error,
+        action: AppButton(onPressed: _loadDeck, label: '重试'),
+      );
     }
     if (_current == null) {
-      return const Center(child: Text('当前队列已完成'));
+      return AppEmptyState(
+        icon: Icons.check_circle_outline_rounded,
+        title: '练习已完成',
+        subtitle: '太棒了！你已经完成了本次所有题目。',
+        action: AppButton(
+          onPressed: () => Navigator.pop(context),
+          label: '返回首页',
+          icon: Icons.home_rounded,
+        ),
+      );
     }
 
     final card = _current!;
@@ -278,17 +320,18 @@ class _StudyPageState extends State<StudyPage> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         Card(
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.xlBorder),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
                     _Chip(label: card.displayChapter),
                     _Chip(label: '题号 ${card.questionNo ?? card.rowId}'),
@@ -296,11 +339,11 @@ class _StudyPageState extends State<StudyPage> {
                     if (card.isMultiChoice) const _Chip(label: '多选'),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 SelectionArea(
-                  child: Text(card.stem, style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(card.stem, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 OptionSelector(
                   options: options,
                   selected: _selectedOptions,
@@ -315,7 +358,7 @@ class _StudyPageState extends State<StudyPage> {
           ),
         ),
         if (_submitted) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           AnswerPanel(
             answer: card.answer,
             source: card.source,
@@ -333,7 +376,10 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Chip(label: Text(label));
+    return Chip(
+      label: Text(label),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
+    );
   }
 }
 

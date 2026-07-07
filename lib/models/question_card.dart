@@ -1,8 +1,22 @@
 import '../utils/sqlite_identifier_utils.dart';
 
 class QuestionCard {
+  static const stemKeys = ['题干', 'stem', 'question', 'content', 'question_text', 'stem_text', '题目'];
+  static const answerKeys = ['答案', 'answer', 'correct', 'right_answer', 'key'];
+  static const chapterKeys = ['章节', 'chapter', 'category', 'group', 'section', 'part', '所属章节'];
+  static const typeKeys = ['题型', 'type', 'kind', 'q_type', 'item_type', '类型'];
+  static const optionAKeys = ['A', 'optionA', 'choiceA', 'option_a', '选项A'];
+  static const optionBKeys = ['B', 'optionB', 'choiceB', 'option_b', '选项B'];
+  static const optionCKeys = ['C', 'optionC', 'choiceC', 'option_c', '选项C'];
+  static const optionDKeys = ['D', 'optionD', 'choiceD', 'option_d', '选项D'];
+  static const optionEKeys = ['E', 'optionE', 'choiceE', 'option_e', '选项E'];
+  static const optionFKeys = ['F', 'optionF', 'choiceF', 'option_f', '选项F'];
+  static const analysisKeys = ['解析', 'analysis', 'explanation', 'remark', 'comments', '解题思路'];
+  static const sourceKeys = ['出处', 'source', 'origin', 'from', '来源'];
+  static const noKeys = ['题号', 'questionNo', 'no', 'number', 'id', 'seq', 'order', '序号'];
+
   const QuestionCard({
-    required this.sourceDbName,
+    required this.libraryId,
     required this.sourceDbPath,
     required this.tableName,
     required this.rowId,
@@ -17,10 +31,12 @@ class QuestionCard {
     this.optionB,
     this.optionC,
     this.optionD,
+    this.optionE,
+    this.optionF,
   });
 
   factory QuestionCard.fromRow({
-    required String sourceDbName,
+    required String libraryId,
     required String sourceDbPath,
     required String tableName,
     required Map<String, Object?> row,
@@ -35,27 +51,29 @@ class QuestionCard {
       return '';
     }
 
-    final questionNoText = textOf(['题号', 'questionNo', 'no', 'number']);
+    final questionNoText = textOf(noKeys);
     return QuestionCard(
-      sourceDbName: sourceDbName,
+      libraryId: libraryId,
       sourceDbPath: sourceDbPath,
       tableName: tableName,
       rowId: (row['rowid'] as num?)?.toInt() ?? 0,
-      chapter: textOf(['章节', 'chapter']),
+      chapter: textOf(chapterKeys),
       questionNo: int.tryParse(questionNoText),
-      questionType: textOf(['题型', 'type']),
-      stem: textOf(['题干', 'stem', 'question', 'content']),
-      optionA: textOf(['A', 'optionA']),
-      optionB: textOf(['B', 'optionB']),
-      optionC: textOf(['C', 'optionC']),
-      optionD: textOf(['D', 'optionD']),
-      answer: textOf(['答案', 'answer']),
-      source: textOf(['出处', 'source']),
-      analysis: textOf(['解析', 'analysis']),
+      questionType: textOf(typeKeys),
+      stem: textOf(stemKeys),
+      optionA: textOf(optionAKeys),
+      optionB: textOf(optionBKeys),
+      optionC: textOf(optionCKeys),
+      optionD: textOf(optionDKeys),
+      optionE: textOf(optionEKeys),
+      optionF: textOf(optionFKeys),
+      answer: textOf(answerKeys),
+      source: textOf(sourceKeys),
+      analysis: textOf(analysisKeys),
     );
   }
 
-  final String sourceDbName;
+  final String libraryId;
   final String sourceDbPath;
   final String tableName;
   final int rowId;
@@ -67,20 +85,29 @@ class QuestionCard {
   final String? optionB;
   final String? optionC;
   final String? optionD;
+  final String? optionE;
+  final String? optionF;
   final String answer;
   final String source;
   final String analysis;
 
   String get uniqueKey {
     final suffix = questionNo?.toString() ?? 'row$rowId';
-    return '$sourceDbName::$tableName::$suffix';
+    return '$libraryId::$tableName::$suffix';
   }
+
+  String get sourceDbName => libraryId.split('::').first;
 
   String get displayChapter => chapter.isNotEmpty ? chapter : trimSqlIdentifier(tableName);
 
   bool get isMultiChoice {
     final t = questionType.toLowerCase();
-    return t.contains('多选') || t.contains('multiple');
+    if (t.contains('多选') || t.contains('multiple')) {
+      return true;
+    }
+    // 启发式判断：如果答案包含多个 A-F 的字母，自动识别为多选
+    final cleanAnswer = answer.toUpperCase().replaceAll(RegExp(r'[^A-F]'), '');
+    return cleanAnswer.length > 1;
   }
 
   bool isCorrectAnswer(String selected) {
@@ -112,6 +139,8 @@ class QuestionCard {
       optionB ?? '',
       optionC ?? '',
       optionD ?? '',
+      optionE ?? '',
+      optionF ?? '',
       answer,
       source,
       analysis,

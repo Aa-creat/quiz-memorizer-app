@@ -1,7 +1,7 @@
 name: local_study_cards
 description: Local offline study cards for SQLite question banks
 publish_to: none
-version: 1.0.0+1
+version: 2026.06.30
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -15,6 +15,7 @@ dependencies:
   sqflite: ^2.4.0
   sqflite_common_ffi: ^2.3.4+4
   sqlite3: ^3.3.3
+  web: ^1.0.0
   typed_data: ^1.3.2
   google_fonts: ^8.1.0
 
@@ -23,6 +24,20 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
+  msix: ^3.18.0
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/app_icon.png"
+  adaptive_icon_background: "#71ACB3"
+  adaptive_icon_foreground: "assets/app_icon.png"
+  monochrome_android: "assets/app_icon_monochrome.png"
+  windows:
+    generate: true
+    image_path: "assets/app_icon.png"
+    icon_size: 48
 
 flutter:
   uses-material-design: true
