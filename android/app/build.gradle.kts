@@ -24,21 +24,25 @@ android {
 
     signingConfigs {
         create("release") {
+            // 优先检查环境变量 (用于 GitHub Actions)
             val envPath = System.getenv("ANDROID_KEYSTORE_PATH")
-            val envStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-            val envKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
-            val envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-
-            if (envPath != null && envStorePassword != null && envKeyAlias != null && envKeyPassword != null) {
+            if (envPath != null) {
                 storeFile = file(envPath)
-                storePassword = envStorePassword
-                keyAlias = envKeyAlias
-                keyPassword = envKeyPassword
-            } else {
-                keyAlias = keystoreProperties["keyAlias"] as String?
-                keyPassword = keystoreProperties["keyPassword"] as String?
-                storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-                storePassword = keystoreProperties["storePassword"] as String?
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            } 
+            // 其次读取本地 key.properties
+            else if (keystorePropertiesFile.exists()) {
+                val storePath = keystoreProperties.getProperty("storeFile")
+                if (storePath != null) {
+                    // 如果是相对路径，统一相对于 android/ 目录解析
+                    val f = file(storePath)
+                    storeFile = if (f.isAbsolute) f else rootProject.file(storePath)
+                }
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
             }
         }
     }
