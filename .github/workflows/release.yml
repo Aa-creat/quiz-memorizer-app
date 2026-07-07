@@ -27,18 +27,31 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      
+
+      # 关键步骤：从 Secrets 恢复 .jks 文件
+      - name: Decode Android Keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+  
       - name: Install dependencies
         run: flutter pub get
 
+
+      # 使用环境变量进行构建
       - name: Build APK
-        run: flutter build apk --release --target-platform android-arm64 --split-per-abi
+        run: flutter build apk --release
+        env:
+          # 这些变量会被 android/app/build.gradle 读取
+          ANDROID_KEYSTORE_PATH: upload-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
 
   # 2. 构建 Windows 客户端
   build-windows:
