@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Paper -->
+  <rect x="100" y="100" width="650" height="650" rx="80" fill="#DDFFFF" />
+  <!-- Border for separation -->
+  <rect x="100" y="100" width="650" height="650" rx="80" stroke="#7DD1E0" stroke-width="20" />
+  <rect x="175" y="198" width="500" height="40" rx="20" fill="#7DD1E0" />
+  <rect x="175" y="336" width="500" height="40" rx="20" fill="#7DD1E0" />
+  <rect x="175" y="474" width="500" height="40" rx="20" fill="#7DD1E0" />
+  <rect x="175" y="612" width="500" height="40" rx="20" fill="#7DD1E0" />
+
+  <!-- Foreground Paper -->
+  <rect x="274" y="274" width="650" height="650" rx="80" fill="#DDFFFF" />
+  <!-- Border for separation -->
+  <rect x="274" y="274" width="650" height="650" rx="80" stroke="#7DD1E0" stroke-width="20" />
+
+  <rect x="349" y="372" width="500" height="40" rx="20" fill="#7DD1E0" />
+  <rect x="349" y="510" width="500" height="40" rx="20" fill="#7DD1E0" />
+  <rect x="349" y="648" width="500" height="40" rx="20" fill="#7DD1E0" />
+  <rect x="349" y="786" width="500" height="40" rx="20" fill="#7DD1E0" />
+</svg>
