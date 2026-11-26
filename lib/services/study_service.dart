@@ -151,12 +151,12 @@ class StudyService {
 
   List<QuestionCard> _loadCardsWeb(String libraryId, Uint8List bytes) {
     final sqlite3 = _getWebSqlite3();
-    final db = QuestionDbReaderWeb.openDbFromBytes(sqlite3, bytes, '/$libraryId');
-    try {
-      return QuestionDbReaderWeb.readAllQuestions(libraryId: libraryId, db: db);
-    } finally {
-      db.close();
-    }
+    return QuestionDbReaderWeb.withDbFromBytes(
+      sqlite3,
+      bytes,
+      '/$libraryId',
+      (db) => QuestionDbReaderWeb.readAllQuestions(libraryId: libraryId, db: db),
+    );
   }
 
   Future<Map<String, StudyProgress>> loadProgress(LibraryInfo library) async {
@@ -282,6 +282,13 @@ class StudyService {
         await (await _nativeDb).deleteAllForLibrary(library.id);
       }
     });
+  }
+
+  Future<void> deleteLibraryData(LibraryInfo library) async {
+    if (kIsWeb) {
+      _webCardCache.remove(library.id);
+    }
+    await resetAllProgress(library);
   }
 
   Future<void> resetDeckProgress({

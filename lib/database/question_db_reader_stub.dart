@@ -11,6 +11,14 @@ class QuestionDbReaderWeb {
   }) =>
       [];
 
+  static T withDbFromBytes<T>(
+    Object sqlite3,
+    Uint8List bytes,
+    String dbName,
+    T Function(dynamic db) action,
+  ) =>
+      throw UnsupportedError('Web-only operation');
+
   static dynamic openDbFromBytes(
     Object sqlite3,
     Uint8List bytes,

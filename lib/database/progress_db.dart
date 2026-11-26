@@ -154,10 +154,14 @@ CREATE TABLE IF NOT EXISTS answer_history (
       where: 'source_db_name = ?',
       whereArgs: [libraryId],
     );
+    final escapedPrefix = libraryId
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
     await _db.delete(
       'answer_history',
-      where: 'question_key LIKE ?',
-      whereArgs: ['$libraryId::%'],
+      where: r"question_key LIKE ? ESCAPE '\'",
+      whereArgs: ['$escapedPrefix::%'],
     );
   }
 

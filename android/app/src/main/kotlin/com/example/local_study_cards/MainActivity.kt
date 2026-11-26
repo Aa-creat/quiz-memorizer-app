@@ -54,11 +54,19 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun copyToCache(uri: Uri): String? {
         return try {
-            val fileName = getFileName(uri) ?: "imported_${System.currentTimeMillis()}.db"
-            val cacheFile = File(cacheDir, fileName)
-            contentResolver.openInputStream(uri)?.use { inputStream ->
-                FileOutputStream(cacheFile).use { outputStream ->
-                    inputStream.copyTo(outputStream)
+            val fileName = sanitizeFileName(getFileName(uri))
+            val canonicalCacheDir = cacheDir.canonicalFile
+            val cacheFile = File(canonicalCacheDir, fileName).canonicalFile
+            val cacheDirPrefix = canonicalCacheDir.path.let {
+                if (it.endsWith(File.separator)) it else "$it${File.separator}"
+            }
+            if (!cacheFile.path.startsWith(cacheDirPrefix)) {
+                return null
+            }
+            val inputStream = contentResolver.openInputStream(uri) ?: return null
+            inputStream.use { input ->
+                FileOutputStream(cacheFile).use { output ->
+                    input.copyTo(output)
                 }
             }
             cacheFile.absolutePath
@@ -66,6 +74,19 @@ class MainActivity : FlutterFragmentActivity() {
             e.printStackTrace()
             null
         }
+    }
+
+    private fun sanitizeFileName(rawName: String?): String {
+        val fallback = "imported_${System.currentTimeMillis()}.db"
+        if (rawName.isNullOrBlank()) return fallback
+        val baseName = rawName
+            .substringAfterLast('/')
+            .substringAfterLast('\\')
+            .trim()
+        if (baseName.isEmpty() || baseName == "." || baseName == "..") {
+            return fallback
+        }
+        return baseName
     }
 
     private fun getFileName(uri: Uri): String? {

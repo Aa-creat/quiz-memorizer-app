@@ -65,6 +65,27 @@ class QuestionDbReaderWeb {
 
   static int _vfsCounter = 0;
 
+  static T withDbFromBytes<T>(
+    WasmSqlite3 sqlite3,
+    Uint8List bytes,
+    String dbName,
+    T Function(CommonDatabase db) action,
+  ) {
+    _vfsCounter++;
+    final vfsName = 'db-vfs-$_vfsCounter';
+    final safePath = '/_db_$_vfsCounter.sqlite3';
+    final vfs = InMemoryFileSystem(name: vfsName);
+    vfs.fileData[safePath] = Uint8Buffer()..addAll(bytes);
+    sqlite3.registerVirtualFileSystem(vfs, makeDefault: false);
+    final db = sqlite3.open(safePath, vfs: vfsName, mode: OpenMode.readOnly);
+    try {
+      return action(db);
+    } finally {
+      db.close();
+      sqlite3.unregisterVirtualFileSystem(vfs);
+    }
+  }
+
   static CommonDatabase openDbFromBytes(
     WasmSqlite3 sqlite3,
     Uint8List bytes,

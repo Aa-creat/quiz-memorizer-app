@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 
 import '../database/database_paths.dart';
 import '../database/web_storage_api.dart';
@@ -77,9 +78,37 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> deleteLibrary(String id) async {
-    _libraries = _libraries.where((l) => l.id != id).toList();
+    final removed = _libraries.where((l) => l.id == id).toList();
+    if (removed.isEmpty) return;
+
+    var remaining = _libraries.where((l) => l.id != id).toList();
+    if (removed.any((l) => l.isActive) &&
+        remaining.isNotEmpty &&
+        !remaining.any((l) => l.isActive)) {
+      remaining = [
+        remaining.first.copyWith(isActive: true),
+        ...remaining.skip(1),
+      ];
+    }
+
+    _libraries = remaining;
     notifyListeners();
     await _saveLibraries(paths.librariesPath, _libraries);
+
+    if (!kIsWeb) {
+      final libDirCanonical = p.canonicalize(paths.libraryPath);
+      for (final lib in removed) {
+        try {
+          final filePath = p.canonicalize(lib.importedPath);
+          if (p.isWithin(libDirCanonical, filePath)) {
+            final file = File(filePath);
+            if (await file.exists()) {
+              await file.delete();
+            }
+          }
+        } catch (_) {}
+      }
+    }
   }
 
   /// 强制通知监听器数据已变更（用于同步练习进度到首页统计）

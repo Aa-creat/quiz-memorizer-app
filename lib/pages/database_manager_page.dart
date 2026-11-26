@@ -166,7 +166,10 @@ class _DatabaseManagerPageState extends State<DatabaseManagerPage> {
                                         child: const Text('激活使用'),
                                       ),
                                     PopupMenuItem(
-                                      onTap: () => scope.store.deleteLibrary(library.id),
+                                      onTap: () async {
+                                        await scope.studyService.deleteLibraryData(library);
+                                        await scope.store.deleteLibrary(library.id);
+                                      },
                                       child: const Text('彻底删除', style: TextStyle(color: Colors.red)),
                                     ),
                                   ],
