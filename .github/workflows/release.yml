@@ -49,7 +49,7 @@ jobs:
         run: rm -f android/app/upload-keystore.jks
 
       - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: build/app/outputs/flutter-apk/*.apk
@@ -72,7 +72,7 @@ jobs:
         run: flutter build windows --release
 
       - name: Upload Windows Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-bin
           path: build/windows/x64/runner/Release/
@@ -91,7 +91,7 @@ jobs:
         run: flutter build web --release
 
       - name: Upload Web Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-dist
           path: build/web/
