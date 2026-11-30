@@ -1,0 +1,48 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ / VS Code
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Android / Signing & Secrets (NEVER commit keystores or credentials)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+key.properties
+android/key.properties
+android/local.properties
+**/app/release
+**/app/debug
+**/app/profile
+
+# Local sample databases & documents
+sample_data/
+*.db
+*.sqlite
+*.sqlite3
+*.pdf

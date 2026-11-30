@@ -1,5 +1,8 @@
 name: Build and Release
 
+permissions:
+  contents: read
+
 on:
   release:
     types: [published, created]
@@ -13,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -39,6 +44,10 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
+      - name: Cleanup Android Keystore
+        if: always()
+        run: rm -f android/app/upload-keystore.jks
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -49,6 +58,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -70,6 +81,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
