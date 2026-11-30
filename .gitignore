@@ -36,6 +36,9 @@ coverage/
 key.properties
 android/key.properties
 android/local.properties
+android/.gradle/
+windows/flutter/ephemeral/
+**/ephemeral/
 **/app/release
 **/app/debug
 **/app/profile
