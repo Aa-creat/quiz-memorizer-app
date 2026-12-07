@@ -119,7 +119,7 @@ jobs:
           cd ..
 
       - name: Create/Update Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: release_assets/*
           body: "自动构建发布：包含了 Android (arm64) 和 Windows (.zip) 版本的安装包。"
