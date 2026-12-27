@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.example.local_study_cards"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "28.2.13676358"
+    ndkVersion = "30.0.14904198"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -65,7 +65,7 @@ android {
 
     dependencies {
         implementation("androidx.activity:activity-ktx:1.9.3")
-        implementation("androidx.fragment:fragment-ktx:1.8.5")
+        implementation("androidx.fragment:fragment-ktx:1.9.2")
     }
 }
 

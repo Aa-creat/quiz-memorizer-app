@@ -41,12 +41,12 @@ tasks.register<Delete>("clean") {
 subprojects {
     plugins.withId("com.android.application") {
         configure<com.android.build.gradle.BaseExtension> {
-            ndkVersion = "28.2.13676358"
+            ndkVersion = "30.0.14904198"
         }
     }
     plugins.withId("com.android.library") {
         configure<com.android.build.gradle.BaseExtension> {
-            ndkVersion = "28.2.13676358"
+            ndkVersion = "30.0.14904198"
         }
     }
 }

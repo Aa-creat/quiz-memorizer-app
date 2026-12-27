@@ -28,19 +28,16 @@ class _DatabaseManagerPageState extends State<DatabaseManagerPage> {
 
       if (kIsWeb) {
         // Web 端专有逻辑：必须使用 bytes
-        final result = await FilePicker.platform.pickFiles(
+        final file = await FilePicker.pickFile(
           type: FileType.custom,
           allowedExtensions: const ['db'],
-          withData: true,
         );
-        if (result == null || result.files.isEmpty) return;
+        if (file == null) return;
 
-        final file = result.files.single;
-        if (file.bytes == null) throw '无法获取文件数据。';
-
+        final bytes = await file.readAsBytes();
         await scope.store.importLibraryFromBytes(
           fileName: file.name,
-          bytes: file.bytes!,
+          bytes: bytes,
         );
       } else if (Platform.isAndroid) {
         // Android 端：使用原生 SAF
@@ -50,10 +47,10 @@ class _DatabaseManagerPageState extends State<DatabaseManagerPage> {
         await scope.store.importLibraryFromPath(path);
       } else {
         // Windows 端
-        final result = await FilePicker.platform.pickFiles(
+        final file = await FilePicker.pickFile(
           type: FileType.any,
         );
-        final path = result?.files.single.path;
+        final path = file?.path;
         if (path == null) return;
         if (!path.toLowerCase().endsWith('.db')) throw '请选择 .db 结尾的题库文件。';
         await scope.store.importLibraryFromPath(path);
