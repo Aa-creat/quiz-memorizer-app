@@ -19,6 +19,8 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Ensure Flutter plugin subprojects (e.g. :jni) that do not inherit the flutter extension
+// use a consistent compileSdkVersion and NDK 30.
 subprojects {
     if (project.state.executed) {
         if (project.hasProperty("android")) {
@@ -39,17 +41,5 @@ subprojects {
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
-}
-subprojects {
-    plugins.withId("com.android.application") {
-        configure<com.android.build.gradle.BaseExtension> {
-            ndkVersion = "30.0.14904198"
-        }
-    }
-    plugins.withId("com.android.library") {
-        configure<com.android.build.gradle.BaseExtension> {
-            ndkVersion = "30.0.14904198"
-        }
-    }
 }
 
