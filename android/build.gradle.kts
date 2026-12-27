@@ -24,12 +24,14 @@ subprojects {
         if (project.hasProperty("android")) {
             val android = project.extensions.getByName("android") as com.android.build.gradle.BaseExtension
             android.compileSdkVersion(36)
+            android.ndkVersion = "30.0.14904198"
         }
     } else {
         project.afterEvaluate {
             if (project.hasProperty("android")) {
                 val android = project.extensions.getByName("android") as com.android.build.gradle.BaseExtension
                 android.compileSdkVersion(36)
+                android.ndkVersion = "30.0.14904198"
             }
         }
     }
